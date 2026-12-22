@@ -1,0 +1,43 @@
+plugins {
+    id "com.android.application"
+    id "com.chaquo.python"
+}
+android {
+    namespace "at.tageszeitung"
+    compileSdk 35
+    defaultConfig {
+        applicationId "at.tageszeitung.app"
+        minSdk 26
+        targetSdk 35
+        versionCode 5
+        versionName "0.2-app5"
+        ndk { abiFilters "arm64-v8a" }
+    }
+    signingConfigs {
+        eigen {
+            storeFile file("../schluessel/tageszeitung.jks")
+            storePassword "tageszeitung"
+            keyAlias "tageszeitung"
+            keyPassword "tageszeitung"
+        }
+    }
+    sourceSets {
+        main {
+            python.srcDirs = ["src/main/python", "../../generator"]   // Generator direkt aus generator/
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.eigen }
+        debug { signingConfig signingConfigs.eigen }
+    }
+}
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        buildPython("/usr/bin/python3")
+        pip {
+            install("tzdata")
+            install("certifi")
+        }
+    }
+}
