@@ -592,20 +592,22 @@ def render(cfg, sektionen, fehler, ausgabe=None):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(cfg['titel'])}</title>
 <meta name="claude:search" content="Eine persönliche Tageszeitung mit Artikeln aus österreichischen Nachrichtenquellen, nach Rubriken geordnet, mit Suche und Wort-Filtern. Artikel als Karten in Spalten; jeder Artikel öffnet den ganzen Text und verlinkt auf das Original."><style>
-:root{{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--ink:light-dark(#1b1b1b,#e9e6df);--mut:light-dark(#666,#9a978f);--rule:light-dark(#c9c9c9,#3a3d42);--karte:light-dark(#f4f2ed,#1f2226);--rot:#c8102e}}
-:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
+:root{{color-scheme:light dark;--rot:#c8102e;--bg:#fff;--ink:#1b1b1b;--mut:#666;--rule:#c9c9c9;--karte:#f4f2ed}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#15171a;--ink:#e9e6df;--mut:#9a978f;--rule:#3a3d42;--karte:#1f2226}}}}
+:root[data-theme=light]{{color-scheme:light;--bg:#fff;--ink:#1b1b1b;--mut:#666;--rule:#c9c9c9;--karte:#f4f2ed}}
+:root[data-theme=dark]{{color-scheme:dark;--bg:#15171a;--ink:#e9e6df;--mut:#9a978f;--rule:#3a3d42;--karte:#1f2226}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:19px/1.45 Georgia,'Times New Roman',serif}}
 nav{{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:6px 12px 8px;font-family:system-ui,sans-serif}}
-#reiter{{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:2px}}#reiter::-webkit-scrollbar{{display:none}}
-#reiter a{{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:7px 12px;border-radius:4px}}
+#reiter{{display:flex;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:2px}}#reiter::-webkit-scrollbar{{display:none}}
+#reiter a{{margin-right:4px;flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:7px 12px;border-radius:4px}}
 #reiter a.aktiv{{background:var(--ink);color:var(--bg)}}
-#werkzeug{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:6px}}
+#werkzeug{{display:flex;flex-wrap:wrap;align-items:center;padding-top:2px;margin:0 -4px}}#werkzeug>*{{margin:4px}}
 .feld{{position:relative;display:flex;align-items:center;flex:1 1 140px;max-width:230px}}
 .feld input{{font:16px system-ui,sans-serif;min-height:38px;width:100%;box-sizing:border-box;padding:4px 32px 4px 12px;border:2px solid var(--rule);border-radius:19px;background:var(--bg);color:var(--ink)}}
 .feld input:focus{{outline:none;border-color:var(--ink)}}.feld input::-webkit-search-cancel-button{{display:none}}
 .feld input.an{{border-color:var(--ink)}}#aus.an{{border-color:var(--rot)}}
 .x{{position:absolute;right:3px;width:32px;height:32px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}}
-#nrl{{flex:none;display:flex;align-items:center;gap:6px;font-size:15px;min-height:38px;cursor:pointer;user-select:none}}#nr{{width:20px;height:20px;margin:0;accent-color:var(--ink)}}
+#nrl{{flex:none;display:flex;align-items:center;font-size:15px;min-height:38px;cursor:pointer;user-select:none}}#nr{{width:20px;height:20px;margin:0 6px 0 0;accent-color:var(--ink)}}
 #neu{{flex:none;font:600 20px system-ui,sans-serif;min-height:38px;min-width:42px;padding:2px 10px;border:2px solid var(--ink);border-radius:19px;background:var(--bg);color:var(--ink);cursor:pointer}}
 #anw{{flex:none;font:600 15px system-ui,sans-serif;min-height:38px;padding:4px 16px;border:2px solid var(--ink);border-radius:19px;background:var(--ink);color:var(--bg);cursor:pointer}}
 #stand{{margin-left:auto;font-size:.78rem;color:var(--mut)}}
@@ -623,8 +625,9 @@ h2{{font-size:1.7rem;border-bottom:2px solid var(--ink);margin:16px 0 14px;text-
 article{{break-inside:avoid;display:inline-block;width:100%;box-sizing:border-box;margin:0 0 16px;padding:12px 14px 10px;background:var(--karte);border:1px solid var(--rule);border-radius:8px;cursor:pointer}}
 article.weg{{display:none}}
 h3{{font-size:1.2rem;margin:0 0 6px;line-height:1.25}}
-article>img{{width:calc(100% + 28px);max-width:none;aspect-ratio:16/9;object-fit:cover;display:block;margin:-12px -14px 10px;border-radius:7px 7px 0 0}}
-article>img.klein{{float:right;width:110px;aspect-ratio:1;margin:0 0 6px 12px;border-radius:4px}}
+article>img{{width:calc(100% + 28px);max-width:none;height:190px;aspect-ratio:16/9;object-fit:cover;display:block;margin:-12px -14px 10px;border-radius:7px 7px 0 0}}
+article>img.klein{{float:right;width:110px;height:110px;aspect-ratio:1;margin:0 0 6px 12px;border-radius:4px}}
+@supports (aspect-ratio:1){{article>img{{height:auto}}article>img.klein{{height:auto}}}}
 article::after{{content:"";display:block;clear:both}}
 article p{{margin:0 0 6px;font-size:.95rem}}
 article.brief{{border-left:5px solid var(--ink)}}
@@ -639,11 +642,11 @@ body.reiter main section{{display:none}}body.reiter main section.aktiv{{display:
 .top{{display:inline-block;background:var(--rot);color:#fff;font:700 .75rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;margin:0 0 5px}}
 .auch{{display:block;font-family:system-ui,sans-serif;font-size:.85rem;font-weight:600;margin:2px 0 4px}}
 .auch::before{{content:"◆ ";font-size:.7rem}}
-#tabs{{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;font-family:system-ui,sans-serif}}
-#tabs button{{font:600 1rem system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}}
+#tabs{{display:flex;flex-wrap:wrap;margin:0 -4px 18px;font-family:system-ui,sans-serif}}
+#tabs button{{margin:4px;font:600 1rem system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}}
 #tabs button[aria-pressed=true]{{background:var(--ink);color:var(--bg)}}
-#tabs span{{width:100%;font-size:.9rem;color:var(--mut)}}article:focus-visible{{outline:2px solid var(--ink);outline-offset:2px}}
-#leser{{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:24px 12px;z-index:9}}
+#tabs span{{width:100%;margin:0 4px;font-size:.9rem;color:var(--mut)}}article:focus-visible{{outline:2px solid var(--ink);outline-offset:2px}}
+#leser{{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:24px 12px;z-index:9}}
 #leser[hidden]{{display:none}}
 #blatt{{background:var(--bg);color:var(--ink);max-width:760px;width:100%;padding:28px 32px 36px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.4)}}
 #blatt h3{{font-size:2rem;line-height:1.15;margin:0 0 14px}}#blatt img{{width:100%;height:auto;margin-bottom:16px}}
