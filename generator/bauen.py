@@ -228,7 +228,23 @@ def _seite_lesen(url):
 # ---------- Quellen lesen ----------
 
 def leserbriefe(feed):
-    seite = holen(feed["url"]).decode("utf-8", "replace")
+    """Die Krone zeigt pro Seite nur die Briefe eines Tages (…/das-freie-wort/JJJJ/MM/TT).
+    Gibt es heute keine (z. B. Feiertag), nehmen wir den letzten Tag mit Briefen."""
+    heute = datetime.now(WIEN).date()
+    for zurueck in range(7):
+        tag = heute - timedelta(days=zurueck)
+        out = _leserbriefe_tag(feed, feed["url"].rstrip("/") + tag.strftime("/%Y/%m/%d"))
+        if out:
+            if zurueck:
+                for a in out: a["vom"] = f"{tag.day}.{tag.month}."
+            return out
+    return []
+
+def _leserbriefe_tag(feed, url):
+    try:
+        seite = holen(url).decode("utf-8", "replace")
+    except Exception:
+        return []
     out, gesehen = [], set()
     for m in re.finditer(r'<a href="(https://www\.krone\.at/das-freie-wort/[0-9a-f]{24})" class="rll__item".*?rll__title[^>]*>(.*?)</div>'
                          r'.*?rll__teaser">(.*?)</div>.*?rll__author">(.*?)</div>', seite, re.S):
@@ -555,7 +571,7 @@ def karte(a):
     auch = f'<span class="auch">Auch bei: {html.escape(", ".join(andere))}</span>' if andere else ""
     top = '<span class="top">Top-Schlagzeile</span>' if a.get("top") is not None else ""
     autor = f'<div class="autor">✉ {html.escape(a["autor"])}</div>' if a.get("autor") else ""
-    unten = "Leserbrief" if a.get("autor") else f'{a["quelle"]} {zeit}'
+    unten = ("Leserbrief" + (f' vom {a["vom"]}' if a.get("vom") else "")) if a.get("autor") else f'{a["quelle"]} {zeit}'
     return (f'<article tabindex="0"{" class=brief" if a.get("autor") else ""}>{img}{autor}{top}<h3>{html.escape(a["titel"])}</h3>'
             f'<p>{html.escape(a["teaser"])}</p>{auch}'
             f'<small>{html.escape(unten)}{" · ganzer Artikel" if a.get("voll") else ""}</small>'
