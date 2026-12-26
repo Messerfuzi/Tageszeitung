@@ -231,20 +231,23 @@ def leserbriefe(feed):
     """Die Krone zeigt pro Seite nur die Briefe eines Tages (…/das-freie-wort/JJJJ/MM/TT).
     Gibt es heute keine (z. B. Feiertag), nehmen wir den letzten Tag mit Briefen."""
     heute = datetime.now(WIEN).date()
+    protokoll = []
     for zurueck in range(7):
         tag = heute - timedelta(days=zurueck)
-        out = _leserbriefe_tag(feed, feed["url"].rstrip("/") + tag.strftime("/%Y/%m/%d"))
+        out = _leserbriefe_tag(feed, feed["url"].rstrip("/") + tag.strftime("/%Y/%m/%d"), protokoll)
         if out:
             if zurueck:
                 for a in out: a["vom"] = f"{tag.day}.{tag.month}."
             return out
-    return []
+    raise RuntimeError("keine Leserbriefe gefunden: " + "; ".join(protokoll))
 
-def _leserbriefe_tag(feed, url):
+def _leserbriefe_tag(feed, url, protokoll):
     try:
         seite = holen(url).decode("utf-8", "replace")
-    except Exception:
+    except Exception as e:
+        protokoll.append(f"{url[-10:]}: {e}")
         return []
+    protokoll.append(f"{url[-10:]}: {len(seite) // 1024} KB, {seite.count('rll__item')} Einträge")
     out, gesehen = [], set()
     for m in re.finditer(r'<a href="(https://www\.krone\.at/das-freie-wort/[0-9a-f]{24})" class="rll__item".*?rll__title[^>]*>(.*?)</div>'
                          r'.*?rll__teaser">(.*?)</div>.*?rll__author">(.*?)</div>', seite, re.S):
@@ -583,7 +586,7 @@ def render(cfg, sektionen, fehler, ausgabe=None):
         sektionen = sorted(sektionen, key=lambda s: rang.get(s[0], 99))
     heute = datetime.now(WIEN)
     tage = ["Mo","Di","Mi","Do","Fr","Sa","So"]
-    stand = f"{tage[heute.weekday()]}, {heute:%d.%m.%Y} · Stand {heute:%H:%M} Uhr · Version {cfg.get('version', '0')}"
+    stand = f"{tage[heute.weekday()]}, {heute:%d.%m.%Y} · Stand {heute:%H:%M} Uhr · Version {cfg.get('version', '0')}" + (" · GitHub" if __name__ == "bauen_netz" else "")
     nav = "".join(f'<a href="#s{i}">{html.escape(n)}</a>' for i, (n, a, w) in enumerate(sektionen) if a or w)
     body = ""
     for i, (name, arts, weitere) in enumerate(sektionen):
