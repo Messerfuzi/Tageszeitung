@@ -230,16 +230,22 @@ def _seite_lesen(url):
 def leserbriefe(feed):
     """Die Krone zeigt pro Seite nur die Briefe eines Tages (…/das-freie-wort/JJJJ/MM/TT).
     Gibt es heute keine (z. B. Feiertag), nehmen wir den letzten Tag mit Briefen."""
+    # Die Briefe der gedruckten Ausgabe stehen online meist schon unter dem Vortag.
+    # Darum die letzten zwei Tage mit Briefen nehmen (neueste zuerst), jeweils mit Datum.
     heute = datetime.now(WIEN).date()
-    protokoll = []
-    for zurueck in range(7):
+    protokoll, alle, tage = [], [], 0
+    for zurueck in range(8):
         tag = heute - timedelta(days=zurueck)
         out = _leserbriefe_tag(feed, feed["url"].rstrip("/") + tag.strftime("/%Y/%m/%d"), protokoll)
         if out:
-            if zurueck:
-                for a in out: a["vom"] = f"{tag.day}.{tag.month}."
-            return out
-    raise RuntimeError("keine Leserbriefe gefunden: " + "; ".join(protokoll))
+            for a in out: a["vom"] = f"{tag.day}.{tag.month}."
+            alle += [a for a in out if a["link"] not in {x["link"] for x in alle}]
+            tage += 1
+            if tage == feed.get("tage", 2):
+                break
+    if not alle:
+        raise RuntimeError("keine Leserbriefe gefunden: " + "; ".join(protokoll))
+    return alle
 
 def _leserbriefe_tag(feed, url, protokoll):
     try:
